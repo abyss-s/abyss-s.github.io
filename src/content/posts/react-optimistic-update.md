@@ -44,11 +44,11 @@ tags:
 // likeApi.ts
 const likeApi = async (like: boolean, isError: boolean) => {
   if (isError) {
-    await new Promise((res) => setTimeout(res, 3000));
-    throw new Error('낙관적 업데이트 실패');
+    await new Promise(res => setTimeout(res, 3000));
+    throw new Error("낙관적 업데이트 실패");
   }
 
-  await new Promise((res) => setTimeout(res, 300));
+  await new Promise(res => setTimeout(res, 300));
   return like;
 };
 ```
@@ -58,7 +58,7 @@ const likeApi = async (like: boolean, isError: boolean) => {
 데이터베이스 없이도 좋아요 수를 저장할 수 있도록 상태 관리는 **Zustand**로 구현했다.
 
 ```ts
-import { create } from 'zustand';
+import { create } from "zustand";
 
 interface LikeState {
   likes: { [key: string]: number };
@@ -66,17 +66,17 @@ interface LikeState {
   decrementLikes: (id: string) => void;
 }
 
-const useStore = create<LikeState>((set) => ({
+const useStore = create<LikeState>(set => ({
   likes: {},
-  incrementLikes: (id) =>
-    set((state) => ({
+  incrementLikes: id =>
+    set(state => ({
       likes: {
         ...state.likes,
         [id]: (state.likes[id] || 0) + 1,
       },
     })),
-  decrementLikes: (id) =>
-    set((state) => ({
+  decrementLikes: id =>
+    set(state => ({
       likes: {
         ...state.likes,
         [id]: (state.likes[id] || 0) - 1,
@@ -105,10 +105,10 @@ export default useStore;
 
 ### 4. 테스트 카드 구성: 성공 vs 실패
 
-| 카드 | 설명 |
-| --- | --- |
-| ✅ 사이다 카드 | 요청이 정상적으로 처리되는 카드 |
-| ❌ 쭈니 카드 | 요청 실패를 의도적으로 발생시켜 롤백을 테스트하는 카드 |
+| 카드           | 설명                                                   |
+| -------------- | ------------------------------------------------------ |
+| ✅ 사이다 카드 | 요청이 정상적으로 처리되는 카드                        |
+| ❌ 쭈니 카드   | 요청 실패를 의도적으로 발생시켜 롤백을 테스트하는 카드 |
 
 성공/실패 카드를 각각 만들어 낙관적 업데이트와 롤백 동작을 한눈에 테스트할 수 있게 했다.
 
@@ -125,7 +125,7 @@ export default useStore;
 ```ts
 try {
   if (isError) {
-    await new Promise((resolve) => {
+    await new Promise(resolve => {
       setTimeout(resolve, 3000);
     });
     decrementLikes(id);
@@ -161,10 +161,10 @@ const handleLike = async () => {
 
   try {
     if (isError) {
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      await new Promise(resolve => setTimeout(resolve, 3000));
       decrementLikes(id);
       setLiked(false);
-      console.log('낙관적 업데이트 롤백!');
+      console.log("낙관적 업데이트 롤백!");
     }
   } finally {
     setPending(false);
@@ -187,11 +187,11 @@ const handleLike = async () => {
 ```ts
 const likeApi = async (like: boolean, isError: boolean) => {
   if (isError) {
-    await new Promise((res) => setTimeout(res, 3000));
-    throw new Error('낙관적 업데이트 실패');
+    await new Promise(res => setTimeout(res, 3000));
+    throw new Error("낙관적 업데이트 실패");
   }
 
-  await new Promise((res) => setTimeout(res, 300));
+  await new Promise(res => setTimeout(res, 300));
   return like;
 };
 ```
@@ -202,8 +202,8 @@ const likeApi = async (like: boolean, isError: boolean) => {
 const mutation = useMutation({
   mutationFn: (like: boolean) => likeApi(like, isError),
 
-  onMutate: async (newLike) => {
-    console.log(`${id}: ${newLike ? '좋아요' : '좋아요 취소'} 시도`);
+  onMutate: async newLike => {
+    console.log(`${id}: ${newLike ? "좋아요" : "좋아요 취소"} 시도`);
     newLike ? incrementLikes(id) : decrementLikes(id);
     setLiked(newLike);
   },
@@ -215,7 +215,7 @@ const mutation = useMutation({
   },
 
   onSuccess: (_data, newLike) => {
-    console.log(`${id}: ${newLike ? '좋아요 성공' : '좋아요 취소 성공'}`);
+    console.log(`${id}: ${newLike ? "좋아요 성공" : "좋아요 취소 성공"}`);
   },
 
   onSettled: () => {

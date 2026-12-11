@@ -86,16 +86,16 @@ DOM 변경사항을 메모리에서 먼저 계산하고, **실제 DOM에는 최�
 ```js
 // 일반 JavaScript - 비효율적인 방식
 function updateTodoList(todos) {
-  const container = document.getElementById('todoList');
+  const container = document.getElementById("todoList");
 
   // 매번 전체 HTML을 다시 생성
-  container.innerHTML = '';
+  container.innerHTML = "";
 
   todos.forEach(todo => {
-    const div = document.createElement('div');
+    const div = document.createElement("div");
     div.textContent = todo.text;
     if (todo.completed) {
-      div.classList.add('completed');
+      div.classList.add("completed");
     }
     container.appendChild(div);
   });
@@ -118,7 +118,7 @@ function TodoList({ todos }) {
   return (
     <div id="todoList">
       {todos.map(todo => (
-        <div key={todo.id} className={todo.completed ? 'completed' : ''}>
+        <div key={todo.id} className={todo.completed ? "completed" : ""}>
           {todo.text}
         </div>
       ))}
@@ -252,7 +252,7 @@ function TodoList({ todos }) {
   return (
     <ul>
       {todos.map(todo => (
-        <li>{todo.text}</li>  // key 없음!
+        <li>{todo.text}</li> // key 없음!
       ))}
     </ul>
   );
@@ -277,7 +277,7 @@ function TodoList({ todos }) {
   return (
     <ul>
       {todos.map(todo => (
-        <li key={todo.id}>{todo.text}</li>  // key 있음!
+        <li key={todo.id}>{todo.text}</li> // key 있음!
       ))}
     </ul>
   );

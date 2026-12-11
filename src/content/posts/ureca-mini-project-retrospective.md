@@ -114,7 +114,7 @@ Docker + AWS RDS (MySQL) + Render + Vercel
 
 ```ts
 // 사용 예시
-dispatch(show({ message: '투표가 완료되었습니다!', type: 'success' }));
+dispatch(show({ message: "투표가 완료되었습니다!", type: "success" }));
 ```
 
 이 구조 덕분에 각 컴포넌트는 더 깔끔하게 유지됐고, 기능 간 의존성도 최소화할 수 있었다.
@@ -153,7 +153,7 @@ controls.start({
   y: `${y}vh`,
   transition: {
     duration,
-    ease: 'easeInOut',
+    ease: "easeInOut",
   },
 });
 ```

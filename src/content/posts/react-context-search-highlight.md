@@ -56,10 +56,12 @@ interface SearchHighlightContextType {
   keyword: string;
 }
 
-export const SearchHighlightContext = createContext<SearchHighlightContextType>({
-  highlight: (text: string) => text,
-  keyword: "",
-});
+export const SearchHighlightContext = createContext<SearchHighlightContextType>(
+  {
+    highlight: (text: string) => text,
+    keyword: "",
+  }
+);
 ```
 
 ### 2. Provider 구성
@@ -73,7 +75,9 @@ import Highlighter from "react-highlight-words";
 export default function Search() {
   const router = useRouter();
   const keyword =
-    typeof router.query.keyword === "string" ? decodeURIComponent(router.query.keyword) : "";
+    typeof router.query.keyword === "string"
+      ? decodeURIComponent(router.query.keyword)
+      : "";
 
   const highlight = (text: string): React.ReactNode => {
     if (!text || !keyword) return text;

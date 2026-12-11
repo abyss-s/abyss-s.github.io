@@ -1,6 +1,5 @@
 import type { UIStrings } from "../types";
 
-// 한국어 UI 문자열 — 사이트 내 메뉴/버튼 등에 사용됨
 export default {
   nav: {
     home: "홈",

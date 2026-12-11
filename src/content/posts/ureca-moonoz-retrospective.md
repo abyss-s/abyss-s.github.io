@@ -159,7 +159,7 @@ class StreamingThrottle {
   calculateDelay(chunkSize: number, preset: StreamingPreset): number {
     // 청크 크기와 기능별 프리셋에 따른 동적 지연 계산
     const { minDelay, maxDelay } = STREAMING_PRESETS[preset];
-    return chunkSize > 80 ? minDelay : maxDelay - (chunkSize * 2);
+    return chunkSize > 80 ? minDelay : maxDelay - chunkSize * 2;
   }
 }
 ```

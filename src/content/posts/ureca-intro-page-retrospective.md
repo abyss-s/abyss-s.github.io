@@ -86,7 +86,7 @@ body의 스타일은 다음과 같다.
 
 ```css
 body {
-  font-family: 'LGEITextTTF-Regular', 'Noto Sans', sans-serif;
+  font-family: "LGEITextTTF-Regular", "Noto Sans", sans-serif;
   line-height: 1.6;
   background-color: #f4f4f9;
   color: #333;

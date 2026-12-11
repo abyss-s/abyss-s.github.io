@@ -40,19 +40,22 @@ IntersectionObserver는 순수 JavaScript API라 라이브러리 없이도 스�
 - **threshold**: 콜백을 실행할 기준값. 가시성이 임계값을 충족할 때마다 보고받을 수 있다.
 
 ```js
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      // 요소가 화면에 나타났을 때 애니메이션 적용
-      entry.target.classList.add('animated');
+const observer = new IntersectionObserver(
+  entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        // 요소가 화면에 나타났을 때 애니메이션 적용
+        entry.target.classList.add("animated");
 
-      // 한 번만 애니메이션을 적용하고 싶다면
-      observer.unobserve(entry.target);
-    }
-  });
-}, {
-  threshold: 0.8 // 뷰포트에서 요소의 80%가 보이면 콜백 실행
-});
+        // 한 번만 애니메이션을 적용하고 싶다면
+        observer.unobserve(entry.target);
+      }
+    });
+  },
+  {
+    threshold: 0.8, // 뷰포트에서 요소의 80%가 보이면 콜백 실행
+  }
+);
 
 // 관찰할 요소에 observer 등록
 observer.observe(elementRef.current);
@@ -67,7 +70,7 @@ const boxRef = useRef<HTMLDivElement>(null);
 const [isAnimated, setIsAnimated] = useState<boolean>(false);
 
 useEffect(() => {
-  const observer = new IntersectionObserver((entries) => {
+  const observer = new IntersectionObserver(entries => {
     if (entries[0].isIntersecting && !isAnimated) {
       setIsAnimated(true);
       // 애니메이션 적용 로직
@@ -155,9 +158,9 @@ GSAP(GreenSock Animation Platform)은 타임라인 기반의 강력한 애니메
 GSAP의 핵심 메서드로 원하는 요소를 애니메이션화할 수 있다.
 
 ```jsx
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import ScrollTrigger from 'gsap/ScrollTrigger';
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import ScrollTrigger from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -173,15 +176,15 @@ const Box = ({ index }) => {
     // 스크롤 트리거 생성
     const st = ScrollTrigger.create({
       trigger: box,
-      start: 'top bottom-=100', // 요소 상단이 뷰포트 하단에서 100px 위에 도달했을 때
-      end: 'top center',       // 요소 상단이 뷰포트 중앙에 도달했을 때
+      start: "top bottom-=100", // 요소 상단이 뷰포트 하단에서 100px 위에 도달했을 때
+      end: "top center", // 요소 상단이 뷰포트 중앙에 도달했을 때
       onEnter: () => {
         // 요소가 화면에 들어올 때 애니메이션
         gsap.to(box, {
           opacity: 1,
           y: 0,
           duration: 0.8,
-          ease: 'power2.out'
+          ease: "power2.out",
         });
       },
       onLeaveBack: () => {
@@ -189,10 +192,10 @@ const Box = ({ index }) => {
         gsap.to(box, {
           opacity: 0,
           y: 100,
-          duration: 0.8
+          duration: 0.8,
         });
       },
-      markers: false // 디버깅용 마커 (개발 시에만 true로 설정)
+      markers: false, // 디버깅용 마커 (개발 시에만 true로 설정)
     });
 
     // 컴포넌트 언마운트 시 ScrollTrigger 정리
@@ -201,7 +204,12 @@ const Box = ({ index }) => {
 
   return (
     <div ref={boxRef} className="box">
-      <img src={`https://picsum.photos/400?random=${index}`} alt={`random ${index}`} width="400px" height="auto" />
+      <img
+        src={`https://picsum.photos/400?random=${index}`}
+        alt={`random ${index}`}
+        width="400px"
+        height="auto"
+      />
     </div>
   );
 };
@@ -232,7 +240,7 @@ useEffect(() => {
     // 트리거 설정...
     onEnter: () => {
       // 애니메이션 로직...
-    }
+    },
   });
 
   // 정리 함수를 통한 메모리 누수 방지
