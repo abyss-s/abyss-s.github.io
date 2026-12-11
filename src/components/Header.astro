@@ -46,7 +46,7 @@ const isActive = (path: string) => {
   <div class="border-border bg-background relative flex w-full items-baseline justify-between border-b py-4 sm:items-center sm:py-6">
     <a
       href={getRelativeLocaleUrl(locale, "")}
-      class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"
+      class="site-title absolute py-1 text-xl leading-8 font-bold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"
     >
       {site.title}
     </a>
@@ -153,6 +153,21 @@ const isActive = (path: string) => {
     </nav>
   </div>
 </header>
+
+<style>
+  /* D2Coding 1.4.0 Bold에서 로고용 ASCII 글자만 추출했다. */
+  @font-face {
+    font-family: "Abyss Log Mono";
+    src: url("../assets/fonts/abyss-log-mono-bold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  .site-title {
+    font-family: "Abyss Log Mono", ui-monospace, monospace;
+  }
+</style>
 
 <script>
   function toggleNav() {

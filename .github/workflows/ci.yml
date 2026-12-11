@@ -1,4 +1,4 @@
-# develop 푸시/PR 시 빌드 검증만 수행 — 배포는 deploy.yml(main 전용)에서만
+# develop 푸시와 통합·배포 브랜치 대상 PR의 빌드를 확인한다.
 name: CI
 
 permissions:
@@ -8,7 +8,7 @@ on:
   push:
     branches: [develop]
   pull_request:
-    branches: [main]
+    branches: [develop, main]
 
 jobs:
   build:
@@ -16,10 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run build

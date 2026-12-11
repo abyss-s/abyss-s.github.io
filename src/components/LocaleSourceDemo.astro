@@ -1,0 +1,114 @@
+---
+const english = {
+  address: "/settings",
+  screenTitle: "Settings",
+  tabTitle: "Settings",
+};
+
+const examples = [
+  {
+    title: "브라우저 상태만 변경",
+    korean: { ...english, screenTitle: "설정" },
+  },
+  {
+    title: "URL의 언어로 렌더링",
+    korean: {
+      address: "/ko/settings",
+      screenTitle: "설정",
+      tabTitle: "설정",
+    },
+  },
+];
+
+const fields = [
+  { key: "address", label: "주소" },
+  { key: "screenTitle", label: "화면 제목" },
+  { key: "tabTitle", label: "탭 제목" },
+] as const;
+---
+
+<locale-source-demo class="not-prose border-border bg-muted/35 my-5 block rounded-xl border p-4 sm:p-5">
+  <p class="text-muted-foreground text-sm">
+    한국어를 추가한다고 가정한 예시입니다.
+  </p>
+
+  <div class="my-4 flex flex-wrap gap-2" role="group" aria-label="예시 언어">
+    <button
+      type="button"
+      data-demo-language="en"
+      aria-pressed="true"
+      class="border-border bg-background text-foreground aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-foreground rounded-md border px-3 py-2 text-sm font-medium"
+    >
+      영어로 보기
+    </button>
+    <button
+      type="button"
+      data-demo-language="ko"
+      aria-pressed="false"
+      class="border-border bg-background text-foreground aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-foreground rounded-md border px-3 py-2 text-sm font-medium"
+    >
+      한국어로 보기
+    </button>
+  </div>
+
+  <div class="grid gap-3 sm:grid-cols-2" aria-live="polite" aria-atomic="true">
+    {examples.map(({ title, korean }) => (
+      <div class="border-border bg-background rounded-lg border p-4">
+        <p class="text-foreground mb-3 font-semibold">{title}</p>
+        <dl class="border-border divide-border divide-y border-t text-sm">
+          {fields.map(({ key, label }) => (
+            <div class="grid grid-cols-[5em_minmax(0,1fr)] items-baseline gap-2 py-2.5 last:pb-0">
+              <dt class="text-muted-foreground">{label}</dt>
+              <dd
+                class:list={[
+                  "text-foreground wrap-anywhere font-medium",
+                  { "font-mono": key === "address" },
+                ]}
+                data-demo-en={english[key]}
+                data-demo-ko={korean[key]}
+                lang={key === "address" ? undefined : "en"}
+              >
+                {english[key]}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    ))}
+  </div>
+</locale-source-demo>
+
+<script is:inline data-astro-rerun>
+  if (!customElements.get("locale-source-demo")) {
+    class LocaleSourceDemo extends HTMLElement {
+      connectedCallback() {
+        this.addEventListener("click", this.#selectLanguage);
+      }
+
+      #selectLanguage = event => {
+        if (!(event.target instanceof Element)) return;
+
+        const button = event.target.closest("button[data-demo-language]");
+        if (!button || button.getAttribute("aria-pressed") === "true") return;
+
+        const isKorean = button.dataset.demoLanguage === "ko";
+
+        for (const option of this.querySelectorAll(
+          "button[data-demo-language]"
+        )) {
+          option.setAttribute("aria-pressed", String(option === button));
+        }
+
+        for (const value of this.querySelectorAll("[data-demo-ko]")) {
+          const { demoEn, demoKo } = value.dataset;
+          value.textContent = isKorean ? demoKo : demoEn;
+          if (value.hasAttribute("lang")) {
+            value.lang = isKorean && demoKo !== demoEn ? "ko" : "en";
+          }
+        }
+      };
+    }
+
+    customElements.define("locale-source-demo", LocaleSourceDemo);
+  }
+</script>
