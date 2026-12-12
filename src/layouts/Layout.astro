@@ -16,6 +16,7 @@ type Props = {
 };
 
 const { site } = config;
+const googleAnalyticsId = import.meta.env.PROD && site.googleAnalyticsId;
 
 const {
   title = site.title,
@@ -91,6 +92,25 @@ const rssHref = getRelativeLocaleUrl(
 
     {site.googleVerification && (
       <meta name="google-site-verification" content={site.googleVerification} />
+    )}
+
+    {googleAnalyticsId && (
+      <>
+        <script
+          is:inline
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`}
+        ></script>
+        <script define:vars={{ googleAnalyticsId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            window.dataLayer.push(arguments);
+          }
+
+          gtag("js", new Date());
+          gtag("config", googleAnalyticsId);
+        </script>
+      </>
     )}
 
     <!--

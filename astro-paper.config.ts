@@ -12,6 +12,7 @@ export default defineAstroPaperConfig({
     lang: "ko",
     timezone: "Asia/Seoul",
     dir: "ltr",
+    googleAnalyticsId: "G-K5QK3LFH7F",
   },
   posts: {
     perPage: 8,
