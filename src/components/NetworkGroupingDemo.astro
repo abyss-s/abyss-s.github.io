@@ -1,0 +1,216 @@
+<network-grouping-demo class="not-prose border-border bg-muted/35 my-5 block rounded-xl border p-4 sm:p-5">
+  <div class="mb-3 flex flex-wrap gap-2" role="group" aria-label="예제 화면">
+    <button
+      type="button"
+      data-mode="overview"
+      aria-pressed="true"
+      class="border-border bg-background text-foreground aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-foreground rounded-md border px-3 py-2 text-sm font-medium"
+    >
+      개요
+    </button>
+    <button
+      type="button"
+      data-mode="detail"
+      aria-pressed="false"
+      class="border-border bg-background text-foreground aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-foreground rounded-md border px-3 py-2 text-sm font-medium"
+    >
+      그룹 펼치기
+    </button>
+  </div>
+  <figure class="m-0">
+    <canvas
+      class="border-border bg-background block h-52 w-full rounded-lg"
+      role="img"
+      aria-label="가상 노드 A, B, X의 연결을 개요와 상세로 보여주는 그림"
+    >
+      개요에서는 B가 A와 X를 묶은 그룹에 이어지고, 상세에서는 B가 A에 이어진다.
+    </canvas>
+    <figcaption
+      class="text-muted-foreground mt-3 text-sm"
+      data-summary
+      aria-live="polite"
+    >
+      개요에서는 B의 연결선이 A와 X를 묶은 그룹에 이어진다.
+    </figcaption>
+  </figure>
+</network-grouping-demo>
+
+<script>
+  type Edge = { from: string; to: string };
+  type Point = { x: number; y: number };
+  type Mode = "overview" | "detail";
+
+  const originalEdges: Edge[] = [
+    { from: "B", to: "A" },
+    { from: "A", to: "center" },
+    { from: "X", to: "center" },
+  ];
+
+  function collapseEdges(edges: Edge[], representatives: Map<string, string>) {
+    const visibleEdges = new Map<string, Edge>();
+
+    for (const edge of edges) {
+      const from = representatives.get(edge.from) ?? edge.from;
+      const to = representatives.get(edge.to) ?? edge.to;
+
+      if (from === to) continue;
+      visibleEdges.set(JSON.stringify([from, to]), { from, to });
+    }
+
+    return [...visibleEdges.values()];
+  }
+
+  class NetworkGroupingDemo extends HTMLElement {
+    #cleanup?: () => void;
+
+    connectedCallback() {
+      const canvas = this.querySelector("canvas");
+      const summary = this.querySelector("figcaption[data-summary]");
+      const ctx = canvas?.getContext("2d");
+      if (!canvas || !summary || !ctx) return;
+
+      const buttons =
+        this.querySelectorAll<HTMLButtonElement>("button[data-mode]");
+      const events = new AbortController();
+      let mode: Mode = "overview";
+
+      const draw = () => {
+        const { width, height } = canvas.getBoundingClientRect();
+        if (!width || !height) return;
+
+        const scale = window.devicePixelRatio || 1;
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+        const theme = getComputedStyle(canvas);
+        const color = (token: string) => theme.getPropertyValue(token).trim();
+        const radius = Math.min(28, width / 11);
+        const mid = height / 2;
+        const points = new Map<string, Point>([
+          ["B", { x: width * 0.16, y: mid }],
+          ["center", { x: width * 0.84, y: mid }],
+        ]);
+
+        const overview = mode === "overview";
+        const edges = overview
+          ? collapseEdges(
+              originalEdges,
+              new Map([
+                ["A", "group"],
+                ["X", "group"],
+              ])
+            )
+          : originalEdges;
+
+        if (overview) {
+          points.set("group", { x: width / 2, y: mid });
+        } else {
+          points.set("A", { x: width / 2, y: height * 0.29 });
+          points.set("X", { x: width / 2, y: height * 0.71 });
+        }
+
+        ctx.strokeStyle = color("--muted-foreground");
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.lineWidth = 1.5;
+
+        for (const edge of edges) {
+          const from = points.get(edge.from);
+          const to = points.get(edge.to);
+          if (!from || !to) continue;
+
+          const dx = to.x - from.x;
+          const dy = to.y - from.y;
+          const distance = Math.hypot(dx, dy);
+          const ux = dx / distance;
+          const uy = dy / distance;
+          const end = {
+            x: to.x - ux * (radius + 2),
+            y: to.y - uy * (radius + 2),
+          };
+
+          ctx.beginPath();
+          ctx.moveTo(from.x + ux * radius, from.y + uy * radius);
+          ctx.lineTo(end.x, end.y);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(end.x, end.y);
+          ctx.lineTo(end.x - ux * 8 - uy * 4, end.y - uy * 8 + ux * 4);
+          ctx.lineTo(end.x - ux * 8 + uy * 4, end.y - uy * 8 - ux * 4);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.font = "600 13px " + theme.fontFamily;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (const [id, point] of points) {
+          const highlighted = id === "center" || id === "group";
+          ctx.fillStyle = color(highlighted ? "--accent" : "--muted");
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = color(
+            highlighted ? "--accent-foreground" : "--foreground"
+          );
+          const label =
+            id === "center" ? "기준" : id === "group" ? "A · X" : id;
+          ctx.fillText(label, point.x, point.y);
+        }
+      };
+
+      for (const button of buttons) {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.mode === mode)
+        );
+        button.addEventListener(
+          "click",
+          () => {
+            const next =
+              button.dataset.mode === "detail" ? "detail" : "overview";
+            if (next === mode) return;
+            mode = next;
+
+            for (const option of buttons) {
+              option.setAttribute("aria-pressed", String(option === button));
+            }
+
+            summary.textContent =
+              mode === "overview"
+                ? "개요에서는 B의 연결선이 A와 X를 묶은 그룹에 이어진다."
+                : "상세에서는 B가 A에 이어지고, A와 X는 각각 기준 노드에 이어진다.";
+            draw();
+          },
+          { signal: events.signal }
+        );
+      }
+
+      const resize = new ResizeObserver(draw);
+      resize.observe(canvas);
+      const theme = new MutationObserver(draw);
+      theme.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+      draw();
+
+      this.#cleanup = () => {
+        events.abort();
+        resize.disconnect();
+        theme.disconnect();
+      };
+    }
+
+    disconnectedCallback() {
+      this.#cleanup?.();
+    }
+  }
+
+  if (!customElements.get("network-grouping-demo")) {
+    customElements.define("network-grouping-demo", NetworkGroupingDemo);
+  }
+</script>
